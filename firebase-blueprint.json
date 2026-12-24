@@ -1,0 +1,326 @@
+{
+  "entities": {
+    "Admin": {
+      "title": "Admin",
+      "description": "Explicit administrator account document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "createdAt"]
+    },
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Private user account record mapping Auth UID to verified role and profile ID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["pending", "student", "professor", "admin"] },
+        "profileId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "profileId", "createdAt", "updatedAt"]
+    },
+    "RegistrationRequest": {
+      "title": "RegistrationRequest",
+      "description": "Self-registration request submitted by a new student awaiting admin approval.",
+      "type": "object",
+      "properties": {
+        "requesterUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "nationalId": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "departmentId": { "type": "string", "maxLength": 128 },
+        "departmentName": { "type": "string", "maxLength": 120 },
+        "major": { "type": "string", "maxLength": 120 },
+        "degree": { "type": "string", "enum": ["associate", "bachelor", "master", "phd"] },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "adminNote": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "requesterUid", "email", "fullName", "nationalId", "phone",
+        "departmentId", "departmentName", "major", "degree",
+        "status", "adminNote", "createdAt", "updatedAt"
+      ]
+    },
+    "Department": {
+      "title": "Department",
+      "description": "University faculty or academic department.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "headName": { "type": "string", "maxLength": 120 },
+        "building": { "type": "string", "maxLength": 120 },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "name", "headName", "building", "isActive", "createdAt", "updatedAt"]
+    },
+    "Term": {
+      "title": "Term",
+      "description": "Academic term using Solar Hijri (Shamsi) dates.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "academicYear": { "type": "string", "maxLength": 32 },
+        "startDate": { "type": "string", "maxLength": 20 },
+        "endDate": { "type": "string", "maxLength": 20 },
+        "regStartDate": { "type": "string", "maxLength": 20 },
+        "regEndDate": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "enum": ["upcoming", "registration", "active", "grading", "closed"] },
+        "minUnits": { "type": "number" },
+        "maxUnits": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "code", "title", "academicYear", "startDate", "endDate",
+        "regStartDate", "regEndDate", "status", "minUnits", "maxUnits",
+        "isActive", "createdAt", "updatedAt"
+      ]
+    },
+    "Course": {
+      "title": "Course",
+      "description": "University course catalog entry.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "departmentId": { "type": "string", "maxLength": 128 },
+        "departmentName": { "type": "string", "maxLength": 120 },
+        "theoryUnits": { "type": "number" },
+        "practicalUnits": { "type": "number" },
+        "totalUnits": { "type": "number" },
+        "courseType": { "type": "string", "enum": ["specialized", "core", "general", "elective"] },
+        "prerequisiteCodes": { "type": "array" },
+        "description": { "type": "string", "maxLength": 500 },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "code", "title", "departmentId", "departmentName",
+        "theoryUnits", "practicalUnits", "totalUnits", "courseType",
+        "prerequisiteCodes", "description", "isActive", "createdAt", "updatedAt"
+      ]
+    },
+    "Professor": {
+      "title": "Professor",
+      "description": "Faculty profile with PII isolated to owner and admin.",
+      "type": "object",
+      "properties": {
+        "professorCode": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 160 },
+        "uid": { "type": "string", "maxLength": 128 },
+        "rank": { "type": "string", "enum": ["instructor", "assistant", "associate", "full"] },
+        "departmentId": { "type": "string", "maxLength": 128 },
+        "departmentName": { "type": "string", "maxLength": 120 },
+        "specialization": { "type": "string", "maxLength": 140 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "office": { "type": "string", "maxLength": 80 },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "professorCode", "fullName", "email", "uid", "rank",
+        "departmentId", "departmentName", "specialization", "phone",
+        "office", "isActive", "createdAt", "updatedAt"
+      ]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "Student record with PII isolated to owner and admin.",
+      "type": "object",
+      "properties": {
+        "studentCode": { "type": "string", "minLength": 3, "maxLength": 32 },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "nationalId": { "type": "string", "maxLength": 20 },
+        "email": { "type": "string", "maxLength": 160 },
+        "uid": { "type": "string", "maxLength": 128 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "departmentId": { "type": "string", "maxLength": 128 },
+        "departmentName": { "type": "string", "maxLength": 120 },
+        "major": { "type": "string", "maxLength": 120 },
+        "degree": { "type": "string", "enum": ["associate", "bachelor", "master", "phd"] },
+        "entryYear": { "type": "string", "maxLength": 10 },
+        "advisorName": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["active", "probation", "leave", "graduated"] },
+        "maxUnitsOverride": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "studentCode", "fullName", "nationalId", "email", "uid", "phone",
+        "departmentId", "departmentName", "major", "degree", "entryYear",
+        "advisorName", "status", "maxUnitsOverride", "createdAt", "updatedAt"
+      ]
+    },
+    "CourseOffering": {
+      "title": "CourseOffering",
+      "description": "Publicly scheduled course offering within a term (no PII).",
+      "type": "object",
+      "properties": {
+        "termId": { "type": "string", "maxLength": 128 },
+        "termTitle": { "type": "string", "maxLength": 120 },
+        "courseId": { "type": "string", "maxLength": 128 },
+        "courseCode": { "type": "string", "maxLength": 32 },
+        "courseTitle": { "type": "string", "maxLength": 140 },
+        "groupNumber": { "type": "string", "maxLength": 16 },
+        "departmentId": { "type": "string", "maxLength": 128 },
+        "departmentName": { "type": "string", "maxLength": 120 },
+        "totalUnits": { "type": "number" },
+        "prerequisiteCodes": { "type": "array" },
+        "professorId": { "type": "string", "maxLength": 128 },
+        "professorName": { "type": "string", "maxLength": 120 },
+        "capacity": { "type": "number" },
+        "enrolledCount": { "type": "number" },
+        "scheduleDay": { "type": "string", "enum": ["sat", "sun", "mon", "tue", "wed", "thu"] },
+        "scheduleDay2": { "type": "string", "maxLength": 10 },
+        "scheduleStart": { "type": "string", "maxLength": 10 },
+        "scheduleEnd": { "type": "string", "maxLength": 10 },
+        "classroom": { "type": "string", "maxLength": 80 },
+        "examDate": { "type": "string", "maxLength": 20 },
+        "examTime": { "type": "string", "maxLength": 16 },
+        "gradesLocked": { "type": "boolean" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "termId", "termTitle", "courseId", "courseCode", "courseTitle",
+        "groupNumber", "departmentId", "departmentName", "totalUnits",
+        "prerequisiteCodes", "professorId", "professorName",
+        "capacity", "enrolledCount", "scheduleDay", "scheduleDay2",
+        "scheduleStart", "scheduleEnd", "classroom", "examDate", "examTime",
+        "gradesLocked", "isActive", "createdAt", "updatedAt"
+      ]
+    },
+    "Enrollment": {
+      "title": "Enrollment",
+      "description": "Student enrollment in a course offering along with grades (no emails).",
+      "type": "object",
+      "properties": {
+        "offeringId": { "type": "string", "maxLength": 128 },
+        "termId": { "type": "string", "maxLength": 128 },
+        "termTitle": { "type": "string", "maxLength": 120 },
+        "courseId": { "type": "string", "maxLength": 128 },
+        "courseCode": { "type": "string", "maxLength": 32 },
+        "courseTitle": { "type": "string", "maxLength": 140 },
+        "groupNumber": { "type": "string", "maxLength": 16 },
+        "totalUnits": { "type": "number" },
+        "studentId": { "type": "string", "maxLength": 128 },
+        "studentCode": { "type": "string", "maxLength": 32 },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "studentUid": { "type": "string", "maxLength": 128 },
+        "professorId": { "type": "string", "maxLength": 128 },
+        "professorName": { "type": "string", "maxLength": 120 },
+        "midtermScore": { "type": "number" },
+        "projectScore": { "type": "number" },
+        "finalExamScore": { "type": "number" },
+        "finalScore": { "type": "number" },
+        "status": { "type": "string", "enum": ["enrolled", "passed", "failed", "withdrawn", "incomplete"] },
+        "isLocked": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "offeringId", "termId", "termTitle", "courseId", "courseCode",
+        "courseTitle", "groupNumber", "totalUnits", "studentId", "studentCode",
+        "studentName", "studentUid", "professorId", "professorName",
+        "midtermScore", "projectScore", "finalExamScore", "finalScore",
+        "status", "isLocked", "createdAt", "updatedAt"
+      ]
+    },
+    "GradeObjection": {
+      "title": "GradeObjection",
+      "description": "Student objection request against a posted grade (no emails).",
+      "type": "object",
+      "properties": {
+        "enrollmentId": { "type": "string", "maxLength": 128 },
+        "offeringId": { "type": "string", "maxLength": 128 },
+        "termId": { "type": "string", "maxLength": 128 },
+        "courseCode": { "type": "string", "maxLength": 32 },
+        "courseTitle": { "type": "string", "maxLength": 140 },
+        "studentId": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "studentUid": { "type": "string", "maxLength": 128 },
+        "professorId": { "type": "string", "maxLength": 128 },
+        "professorName": { "type": "string", "maxLength": 120 },
+        "currentScore": { "type": "number" },
+        "revisedScore": { "type": "number" },
+        "reason": { "type": "string", "minLength": 5, "maxLength": 800 },
+        "response": { "type": "string", "maxLength": 800 },
+        "status": { "type": "string", "enum": ["pending", "accepted", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "enrollmentId", "offeringId", "termId", "courseCode", "courseTitle",
+        "studentId", "studentName", "studentUid", "professorId", "professorName",
+        "currentScore", "revisedScore", "reason", "response", "status",
+        "createdAt", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/Admin" },
+      "description": "Trusted administrator directory."
+    },
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Private user account records isolated to owner and admin."
+    },
+    "/registrationRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/RegistrationRequest" },
+      "description": "Incoming student registration applications."
+    },
+    "/departments/{departmentId}": {
+      "schema": { "$ref": "#/entities/Department" },
+      "description": "Academic faculties and departments."
+    },
+    "/terms/{termId}": {
+      "schema": { "$ref": "#/entities/Term" },
+      "description": "Solar Hijri academic terms and registration windows."
+    },
+    "/courses/{courseId}": {
+      "schema": { "$ref": "#/entities/Course" },
+      "description": "University course catalog definitions."
+    },
+    "/professors/{professorId}": {
+      "schema": { "$ref": "#/entities/Professor" },
+      "description": "Faculty profiles with PII restricted to owner and admin."
+    },
+    "/students/{studentId}": {
+      "schema": { "$ref": "#/entities/Student" },
+      "description": "Student records with PII restricted to owner and admin."
+    },
+    "/courseOfferings/{offeringId}": {
+      "schema": { "$ref": "#/entities/CourseOffering" },
+      "description": "Scheduled course sections per term with capacity counters."
+    },
+    "/enrollments/{enrollmentId}": {
+      "schema": { "$ref": "#/entities/Enrollment" },
+      "description": "Student enrollments, scores, and final lock state."
+    },
+    "/gradeObjections/{objectionId}": {
+      "schema": { "$ref": "#/entities/GradeObjection" },
+      "description": "Grade review objections submitted by students."
+    }
+  }
+}

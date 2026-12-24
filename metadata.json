@@ -1,0 +1,8 @@
+{
+  "name": "Remix آکادمیا — سامانه جامع مدیریت دانشگاه",
+  "description": "سامانه کامل مدیریت آموزش دانشگاه شامل ثبت‌نام دانشجو، تعریف ترم و دروس، مدیریت اساتید، انتخاب واحد هوشمند، برنامه هفتگی، ثبت نمرات و صدور کارنامه با سه پنل مجزا.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
